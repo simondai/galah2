@@ -4,7 +4,7 @@
         x:Class="Galah2.Views.EditItemWindow"
         x:DataType="vm:EditItemViewModel"
         Title="{Binding Title}"
-        Width="460" Height="534"
+        Width="460" SizeToContent="Height" MinHeight="280" MaxHeight="540"
         CanResize="False"
         WindowStartupLocation="CenterScreen"
         ShowInTaskbar="False"
@@ -60,7 +60,8 @@
             <TextBlock Classes="label" Text="图标" Margin="0" />
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Button Content="选择图片…" Command="{Binding PickIconCommand}" FontSize="11.5" Padding="10,4" />
-              <Button Content="从目标抓取" Command="{Binding FetchIconCommand}" FontSize="11.5" Padding="10,4" />
+              <Button Content="抓取网站图标" Command="{Binding FetchIconCommand}"
+                      IsVisible="{Binding ShowFetchIcon}" FontSize="11.5" Padding="10,4" />
               <Button Content="重置" Command="{Binding ResetIconCommand}" FontSize="11.5" Padding="10,4" />
             </StackPanel>
           </StackPanel>
@@ -72,10 +73,12 @@
         </StackPanel>
 
         <StackPanel>
-          <TextBlock Classes="label" Text="目标" />
+          <TextBlock Classes="label" Text="{Binding TargetLabel}" />
           <Grid ColumnDefinitions="*,Auto">
-            <TextBox Grid.Column="0" Text="{Binding TargetText, Mode=TwoWay}" FontSize="13" />
+            <TextBox Grid.Column="0" Text="{Binding TargetText, Mode=TwoWay}"
+                     Watermark="{Binding TargetWatermark}" FontSize="13" />
             <Button Grid.Column="1" Content="浏览…" Command="{Binding BrowseTargetCommand}"
+                    IsVisible="{Binding ShowBrowseTarget}"
                     FontSize="11.5" Margin="8,0,0,0" VerticalAlignment="Center" />
           </Grid>
         </StackPanel>
@@ -85,12 +88,12 @@
                   HorizontalAlignment="Left" Content="看起来是别的类型，改用建议类型" />
         </StackPanel>
 
-        <StackPanel>
+        <StackPanel IsVisible="{Binding ShowArguments}">
           <TextBlock Classes="label" Text="启动参数（可选）" />
           <TextBox Text="{Binding Arguments, Mode=TwoWay}" FontSize="13" />
         </StackPanel>
 
-        <StackPanel>
+        <StackPanel IsVisible="{Binding ShowWorkingDirectory}">
           <TextBlock Classes="label" Text="工作目录（可选）" />
           <Grid ColumnDefinitions="*,Auto">
             <TextBox Grid.Column="0" Text="{Binding WorkingDirectory, Mode=TwoWay}" FontSize="13" />
@@ -100,6 +103,7 @@
         </StackPanel>
 
         <CheckBox IsChecked="{Binding RunAsAdmin, Mode=TwoWay}" Content="以管理员身份运行"
+                  IsVisible="{Binding ShowRunAsAdmin}"
                   FontSize="12.5" Margin="0,2,0,0" />
 
         <TextBlock Classes="error" Text="{Binding ErrorText}" IsVisible="{Binding HasErrors}" />

@@ -84,6 +84,29 @@ public sealed class EditItemViewModel : ObservableObject
     public string Title { get; }
     public bool IsNew => _isNew;
 
+    /// <summary>按条目类型动态切换目标字段标签与占位提示。</summary>
+    public string TargetLabel => _draft.Kind switch
+    {
+        ItemKinds.Url => "网址",
+        ItemKinds.Folder => "文件夹路径",
+        ItemKinds.Protocol => "协议目标",
+        _ => "目标",
+    };
+
+    public string TargetWatermark => _draft.Kind switch
+    {
+        ItemKinds.Url => "https://example.com",
+        ItemKinds.Folder => "输入或选择本地文件夹路径",
+        ItemKinds.Protocol => "如 ms-settings:display 或 shell:...",
+        _ => "输入或选择程序/文件路径",
+    };
+
+    public bool ShowBrowseTarget => _draft.Kind is not (ItemKinds.Url or ItemKinds.Protocol);
+    public bool ShowFetchIcon => _draft.Kind == ItemKinds.Url;
+    public bool ShowArguments => _draft.Kind is ItemKinds.App or ItemKinds.File;
+    public bool ShowWorkingDirectory => _draft.Kind is ItemKinds.App or ItemKinds.File;
+    public bool ShowRunAsAdmin => _draft.Kind is ItemKinds.App or ItemKinds.File or ItemKinds.Folder;
+
     public ICommand BrowseTargetCommand { get; }
     public ICommand BrowseWorkdirCommand { get; }
     public ICommand PickIconCommand { get; }
@@ -197,8 +220,20 @@ public sealed class EditItemViewModel : ObservableObject
     {
         _draft.Kind = KindInference.Suggest(_target, _draft.Kind);
         SuggestKind = false;
+        RaiseKindDependentProperties();
         Revalidate();
         _ = RefreshPreviewAsync();
+    }
+
+    private void RaiseKindDependentProperties()
+    {
+        foreach (var prop in new[]
+                 {
+                     nameof(TargetLabel), nameof(TargetWatermark),
+                     nameof(ShowBrowseTarget), nameof(ShowFetchIcon),
+                     nameof(ShowArguments), nameof(ShowWorkingDirectory), nameof(ShowRunAsAdmin),
+                 })
+            Raise(prop);
     }
 
     private void Revalidate()
